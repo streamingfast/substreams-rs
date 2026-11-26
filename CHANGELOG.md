@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `StoreDelete::delete_key(ord, key)` deletes the value of one key, matched exactly. The engine applies it with a single
+  lookup, where `delete_prefix` scans for the keys under the prefix, which on the engine's default in-memory store
+  backend means checking every key in the store. It calls the new `delete_key` host function, so a module that calls it
+  needs an engine that provides that function and fails to load on one without it.
+
 ## [0.8.1-rc.1](https://github.com/streamingfast/substreams-rs/releases/tag/v0.8.1-rc.1)
 
 - No changes to the crates, this release candidate tests releasing through CI.

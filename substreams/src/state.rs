@@ -241,6 +241,16 @@ pub fn delete_prefix<K: AsRef<str>>(ord: i64, prefix: K) {
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(unused_variables))]
+pub fn delete_key<K: AsRef<str>>(ord: i64, key: K) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let key = key.as_ref();
+
+        unsafe { externs::state::delete_key(ord, key.as_ptr(), key.len() as u32) }
+    }
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(unused_variables))]
 pub fn add_bigint<K, V>(ord: i64, key: K, value: V)
 where
     K: AsRef<str>,

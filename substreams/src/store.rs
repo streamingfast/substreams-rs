@@ -84,6 +84,13 @@ pub trait StoreDelete {
     fn delete_prefix(&self, ord: i64, prefix: &String) {
         state::delete_prefix(ord, prefix);
     }
+
+    /// Delete the value of a given key, matched exactly rather than as a prefix.
+    /// Needs an engine that provides the `delete_key` host function: a module calling it
+    /// fails to load on an engine without it.
+    fn delete_key(&self, ord: i64, key: &String) {
+        state::delete_key(ord, key);
+    }
 }
 
 pub trait StoreNew {

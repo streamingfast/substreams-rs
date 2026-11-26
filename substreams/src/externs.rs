@@ -63,6 +63,7 @@ pub mod state {
             value_len: u32,
         );
         pub fn delete_prefix(ord: i64, prefix_ptr: *const u8, prefix_len: u32);
+        pub fn delete_key(ord: i64, key_ptr: *const u8, key_len: u32);
         pub fn add_bigint(
             ord: i64,
             key_ptr: *const u8,
