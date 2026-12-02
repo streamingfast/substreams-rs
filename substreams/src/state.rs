@@ -250,6 +250,76 @@ pub fn delete_key<K: AsRef<str>>(ord: i64, key: K) {
     }
 }
 
+/// Encodes keys as the `delete_keys` host function payload: for each key, its byte length as a
+/// little-endian `u32` followed by its UTF-8 bytes. There is no count header, the engine reads
+/// to the end of the payload.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn encode_delete_keys<I>(keys: I) -> Vec<u8>
+where
+    I: IntoIterator,
+    I::Item: AsRef<str>,
+{
+    let mut payload = Vec::new();
+    for key in keys {
+        let key = key.as_ref();
+        payload.extend_from_slice(&(key.len() as u32).to_le_bytes());
+        payload.extend_from_slice(key.as_bytes());
+    }
+    payload
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(unused_variables))]
+pub fn delete_keys<I>(ord: i64, keys: I)
+where
+    I: IntoIterator,
+    I::Item: AsRef<str>,
+{
+    #[cfg(target_arch = "wasm32")]
+    {
+        let payload = encode_delete_keys(keys);
+        if payload.is_empty() {
+            return;
+        }
+
+        unsafe { externs::state::delete_keys(ord, payload.as_ptr(), payload.len() as u32) }
+    }
+}
+
+#[cfg(test)]
+mod delete_keys_tests {
+    use super::encode_delete_keys;
+
+    #[test]
+    fn empty_input_gives_empty_payload() {
+        assert!(encode_delete_keys(Vec::<String>::new()).is_empty());
+    }
+
+    #[test]
+    fn little_endian_length_prefixes() {
+        assert_eq!(
+            encode_delete_keys(["ab", "", "c"]),
+            vec![2, 0, 0, 0, b'a', b'b', 0, 0, 0, 0, 1, 0, 0, 0, b'c']
+        );
+    }
+
+    #[test]
+    fn length_is_in_bytes_for_multibyte_utf8() {
+        // "é" = 2 bytes, "€" = 3 bytes
+        assert_eq!(
+            encode_delete_keys(&["é€".to_string()]),
+            vec![5, 0, 0, 0, 0xC3, 0xA9, 0xE2, 0x82, 0xAC]
+        );
+    }
+
+    #[test]
+    fn length_above_one_byte() {
+        let key = "x".repeat(258);
+        let payload = encode_delete_keys([key.as_str()]);
+        assert_eq!(&payload[..4], &[2, 1, 0, 0]);
+        assert_eq!(payload.len(), 4 + 258);
+    }
+}
+
 #[cfg_attr(not(target_arch = "wasm32"), allow(unused_variables))]
 pub fn add_bigint<K, V>(ord: i64, key: K, value: V)
 where

@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   lookup, where `delete_prefix` scans for the keys under the prefix, which on the engine's default in-memory store
   backend means checking every key in the store. It calls the new `delete_key` host function, so a module that calls it
   needs an engine that provides that function and fails to load on one without it.
+- `StoreDelete::delete_keys(ord, keys)` deletes many exact keys in a single host call (any iterator of `AsRef<str>`),
+  applied in order like repeated `delete_key` calls. It calls the new `delete_keys` host function, so it has the same
+  engine requirement as `delete_key`.
 
 ## [0.8.1-rc.1](https://github.com/streamingfast/substreams-rs/releases/tag/v0.8.1-rc.1)
 
