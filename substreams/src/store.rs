@@ -84,6 +84,25 @@ pub trait StoreDelete {
     fn delete_prefix(&self, ord: i64, prefix: &String) {
         state::delete_prefix(ord, prefix);
     }
+
+    /// Delete the value of a given key, matched exactly rather than as a prefix.
+    /// Needs an engine that provides the `delete_key` host function: a module calling it
+    /// fails to load on an engine without it.
+    fn delete_key(&self, ord: i64, key: &String) {
+        state::delete_key(ord, key);
+    }
+
+    /// Delete the values of many keys in a single host call, each matched exactly rather than as
+    /// a prefix. Keys are applied in iteration order, like repeated `delete_key` calls. An empty
+    /// iterator is a no-op. Needs an engine that provides the `delete_keys` host function: a
+    /// module calling it fails to load on an engine without it.
+    fn delete_keys<I>(&self, ord: i64, keys: I)
+    where
+        I: IntoIterator,
+        I::Item: AsRef<str>,
+    {
+        state::delete_keys(ord, keys);
+    }
 }
 
 pub trait StoreNew {
